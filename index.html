@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patio Lead Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* BRAND  matched to restaurantpatiofurniture.com: blue top strip, charcoal bar, white page, blue headings, green accent
+   COLOUR #0072b8 brand blue, #282828 charcoal (site nav/footer), #f4f4f4 grey sections, #009838 green
+          tiers: red-orange = hot, gold = warm, steel blue = nurture
+   TYPE   Montserrat for headings, labels and figures (bold, uppercase labels like the site menu), Open Sans for text, IBM Plex Mono for record numbers
+   LAYOUT strip + charcoal header with ruled figures, map and weekly tally; white docket table; ruled sources ledger */
+:root{color-scheme:light;--bg:#ffffff;--ink:#282828;--mute:#666666;--line:#e2e2e2;--rule:#282828;--panel:#f4f4f4;--blue:#0072b8;--blue2:#4ba3e3;--green:#009838;--canopy:#282828;--onc:#ffffff;--onc2:#c8c8c8;--onrule:#ffffff2e;--hot:#e8452c;--warm:#f5b400;--nur:#8fb3cf;--link:#0072b8;--sel:#0072b8;--onsel:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Open Sans",Arial,sans-serif;overflow-x:clip;font-feature-settings:"kern"}
+h1,h2,h3,.num,.sc{font-family:Montserrat,Arial,sans-serif;letter-spacing:-.005em}
+.strip{background:var(--blue);color:#fff;text-align:center;font:700 12.5px/1.3 Montserrat,Arial,sans-serif;padding:7px 16px;letter-spacing:.02em}
+.rec{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;letter-spacing:0}
+a{color:var(--link);text-underline-offset:2px}
+button,select,input,textarea{font:inherit;color:inherit}
+.band{padding:clamp(20px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{background:var(--canopy);color:var(--onc)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:6px 24px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--onc);font-size:14px;color:var(--onc2)}
+.mast b{font-family:Montserrat,sans-serif;font-size:17px;font-weight:800;color:var(--onc);letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.12;margin:18px 0 8px;font-weight:700;text-wrap:balance;max-width:30ch}
+.sub{color:var(--onc2);max-width:72ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));margin:22px 0 26px;border-top:1px solid var(--onrule);border-bottom:1px solid var(--onrule)}
+.kpi{padding:12px 14px 12px 0;border-right:1px solid var(--onrule);margin-right:14px}
+.kpi:last-child{border-right:0}
+.kpi .num{font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{display:block;color:var(--onc2);font-size:13px;margin-top:6px}
+.viz{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px}
+.pane{border-top:2px solid var(--blue2);padding-top:10px}
+.pane h3{margin:0 0 4px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.pane p{margin:0 0 10px;color:var(--onc2);font-size:13px}
+.fig{position:relative;min-height:420px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--onc2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.legend .dotk{border-radius:50%}
+.tip{position:absolute;pointer-events:none;background:#1e1e1e;color:#fff;border:1px solid var(--onrule);padding:6px 9px;font-size:13px;max-width:240px;display:none;z-index:3}
+.weeks{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:1px solid var(--onc);padding-top:12px}
+.wk{flex:1;display:flex;flex-direction:column-reverse;height:100%}
+.wk div{width:100%}
+.wk:hover{background:#ffffff14}
+.wkl{display:flex;justify-content:space-between;font-size:13px;color:var(--onc2);margin-top:4px}
+.bars{margin-top:8px;display:grid}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid var(--onrule)}
+.bar .t{height:8px;background:#ffffff14}
+.bar .t i{display:block;height:100%;background:var(--onc2)}
+.bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.k1{background:#4ba3e3}.k2{background:#f4f4f4}.k3{background:#2fb35a}.k4{background:#8a8a8a}.k5{background:#f08a3c}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px;border-bottom:2px solid var(--rule)}
+.filters input[type=search]{flex:1 1 260px;height:44px;border:1px solid var(--line);border-radius:3px;padding:0 12px;background:var(--bg);font-size:16px}
+.filters select{height:44px;border:1px solid var(--line);border-radius:3px;padding:0 8px;background:var(--bg);font-size:15px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.seg .opt{height:42px;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--bg);padding:0 12px;cursor:pointer;white-space:nowrap}
+.seg .opt:last-child{border-right:0}
+.opt[aria-pressed=true]{background:var(--sel);color:var(--onsel);font-weight:600}
+.tog{height:44px;border:1px solid var(--line);border-radius:3px;padding:0 12px;background:var(--bg);cursor:pointer;white-space:nowrap}
+.tog::before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid currentColor;margin-right:8px;vertical-align:-1px}
+.tog[aria-pressed=true]::before{background:currentColor;background-clip:content-box;padding:2px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:13px;padding:8px 0}
+.btn{height:40px;border-radius:3px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--sel);color:var(--onsel);border-color:var(--sel)}
+.btn:focus-visible,.opt:focus-visible,.tog:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,tr:focus-visible,a:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:700 11.5px/1.4 Montserrat,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--rule);white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort]{color:var(--ink)}
+th[aria-sort=descending]::after{content:" ↓"}th[aria-sort=ascending]::after{content:" ↑"}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--panel)}
+.sc{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+.sc i{width:4px;height:22px}
+.Hot{background:var(--hot)}.Warm{background:var(--warm)}.Nurture{background:var(--nur)}
+.nm{font-weight:700;color:var(--blue)}
+.sm{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);padding:0 5px;margin:3px 4px 0 0;white-space:nowrap}
+.tag.out{border-color:var(--green);color:#00702a}
+.nowrap{white-space:nowrap}
+.r{text-align:right}
+.num-c{font-variant-numeric:tabular-nums}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;padding:14px 0}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+dialog{border:0;border-left:1px solid var(--rule);padding:0;margin:0 0 0 auto;height:100%;max-height:100%;width:min(640px,100%);max-width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#00000080}
+.dh{background:var(--canopy);color:#fff;padding:16px 20px 14px;position:sticky;top:0;z-index:2}
+.dh .meta2{font-size:14px;color:var(--onc2);display:flex;gap:10px;align-items:center}
+.dh .sc{color:#fff}
+.dh h2{margin:6px 52px 4px 0;font-size:30px;line-height:1.04}
+.dh .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:1px solid var(--onrule);background:transparent;color:#fff;font-size:22px;cursor:pointer;border-radius:0}
+.db{padding:4px 20px 40px}
+.db h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin:22px 0 8px;padding-top:8px;border-top:1px solid var(--rule)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.kv div{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.kv span{display:block;font-size:12.5px;color:var(--mute)}
+.why{margin:0;padding:0;list-style:none;font-size:14px}
+.why li{padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ct{padding:8px 0;border-bottom:1px solid var(--line)}
+.ct .row{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.links{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;margin-top:10px}
+textarea{width:100%;min-height:260px;border:1px solid var(--line);border-radius:3px;padding:10px;background:var(--bg);font-size:15px;line-height:1.5}
+input.subj{width:100%;height:44px;border:1px solid var(--line);border-radius:3px;padding:0 10px;font-size:16px;background:var(--bg);margin-bottom:8px}
+.stages{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:3px;margin-top:10px}
+.stages .opt{height:40px;border-right:1px solid var(--line)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:none;z-index:9;font-size:14px}
+h2.sec{font-size:clamp(20px,2.4vw,24px);margin:0 0 4px;color:var(--blue)}
+.ledger td:first-child{width:9.5em}
+.st{font-size:12.5px;font-weight:600;white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:0}
+.live::before{background:var(--green)}.blk::before{background:var(--hot)}.plan::before{background:var(--mute)}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 28px;font-size:14.5px}
+.method p{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+#loading{padding:30px 0;color:var(--onc2)}
+#lock{position:fixed;inset:0;z-index:20;background:var(--canopy);color:#fff;display:grid;place-items:center;padding:16px}
+#lock[hidden]{display:none}
+#lockf{width:min(420px,100%);display:grid;gap:10px}
+#lockf .mast{border-bottom-width:1px}
+#lockf h2{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:14px 0 0}
+#lockf p{margin:0;color:var(--onc2)}
+#lockf label{font-size:14px;color:var(--onc2);margin-top:8px}
+#lockf input{height:48px;border-radius:3px;border:1px solid #ffffff66;background:transparent;color:#fff;padding:0 12px;font-size:16px}
+#lockf .btn{height:48px;background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700}
+#lockmsg{min-height:1.4em}
+@media(max-width:860px){.viz{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
+@media(max-width:700px){.hide-m{display:none}.kv{grid-template-columns:minmax(0,1fr)}td{padding:8px 5px}th{padding:8px 5px}.kpi{border-right:0;border-bottom:1px solid var(--onrule)}.ledger td:first-child{width:auto}}
+</style>
+</head>
+<body>
+<div class="strip">Prepared for RestaurantPatioFurniture.com, Atlanta GA</div>
+<header class="top band"><div class="wrap">
+  <div class="mast"><b>Patio Lead Radar</b><span id="gen">Loading public records…</span></div>
+  <h1 id="finding">Reading public filings for metro Atlanta…</h1>
+  <p class="sub" id="subline">Liquor licenses, building permits, kitchen plan reviews, fire-occupancy inspections and local opening news, scored for how likely each venue is to buy commercial outdoor furniture in the next 90 days.</p>
+  <div class="kpis" id="kpis"><div id="loading">Loading leads…</div></div>
+  <div class="viz">
+    <div class="pane"><h3>Where the filings are</h3><p>Each dot is one venue with a public filing. Bigger means a higher score. Click a dot to open the lead.</p>
+      <div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Map of leads across metro Atlanta"></svg><div class="tip" id="tip"></div></div>
+      <div class="legend"><span><i class="dotk Hot"></i>Hot, 72+</span><span><i class="dotk Warm"></i>Warm, 52–71</span><span><i class="dotk Nurture"></i>Nurture, under 52</span><span id="unmapped"></span></div>
+    </div>
+    <div class="pane"><h3>New filings per day</h3><p id="wkp">By signal type</p>
+      <div class="weeks" id="weeks"></div><div class="wkl"><span id="wk0"></span><span id="wk1"></span></div>
+      <div class="legend" id="wklegend"></div>
+      <h3 style="margin-top:22px">Where each lead is in its opening</h3>
+      <div class="bars" id="stages"></div>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="filters" role="search">
+    <input type="search" id="q" placeholder="Search venue, street, contact, record #" aria-label="Search leads">
+    <div class="seg" id="tiers" role="group" aria-label="Tier"></div>
+    <select id="fsrc" aria-label="Signal type"></select>
+    <select id="fvt" aria-label="Venue type"></select>
+    <select id="fjur" aria-label="Area"></select>
+    <select id="fage" aria-label="Filed within"><option value="9999">All 30 days</option><option value="14">Last 14 days</option><option value="7">Last 7 days</option></select>
+    <button class="tog" id="fout" aria-pressed="false">Outdoor seating on record</button>
+    <button class="tog" id="fct" aria-pressed="false">Has phone or email</button>
+    <button class="tog" id="fchain" aria-pressed="true">Hide national chains</button>
+  </div>
+  <div class="meta"><span id="count"></span><span><button class="btn" id="reset">Reset filters</button> <button class="btn" id="dlcsv" hidden>Download CSV</button> <button class="btn" id="copycsv">Copy filtered as CSV</button></span></div>
+  <div class="scroll"><table class="stack" id="tbl">
+    <thead><tr><th data-k="score">Score</th><th data-k="name">Venue</th><th data-k="stage">Signal</th><th data-k="filed">Filed</th><th data-k="contact" class="hide-m">Contact</th><th data-k="est" class="r hide-m">Est. patio order</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="pager" id="pager"></div>
+</div></main>
+
+<section class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2 class="sec">Sources in this snapshot</h2>
+  <p class="sm" style="margin:0 0 14px">A fixed snapshot of filings from <span id="win">the last 30 days</span>. It is not refreshed. Every lead links back to its public record.</p>
+  <div class="scroll"><table class="stack ledger"><thead><tr><th>Status</th><th>Source</th><th>What it adds</th><th class="r">Leads</th></tr></thead><tbody id="srcs"></tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+  <h2 class="sec">How a lead is scored</h2>
+  <div class="method">
+    <div><p><b>Stage of opening (8–32 pts).</b> Earlier is better: a liquor license, build-out permit or announced opening means the space is not furnished yet. Kitchen grease (FOG) reviews and fire-occupancy inspections mean opening is weeks away. Trade permits alone score low.</p><p><b>Outdoor signal (+22).</b> The record or press mentions a patio, rooftop, terrace, courtyard, sidewalk café, pool bar or open-air space.</p></div>
+    <div><p><b>Fit and size.</b> Venue type (breweries, hotels and bars score highest), square footage, declared project value and recency of the filing.</p><p><b>Reachability.</b> Direct phone and email on file, and whether the contact looks like the owner, or a permit agent or architect who can make the introduction. Someone filing for several venues is flagged as an expediter.</p></div>
+    <div><p><b>Discounts.</b> National chains (furniture bought centrally), license renewals and agent changes at existing venues, developer shells with no named tenant, and closed records.</p><p><b>Estimated order</b> is a rough range: outdoor seats ≈ footprint × outdoor share ÷ 18 sq ft, at $140–$320 per seat for commercial chairs and tables. Treat it as sizing for the first call, not a quote.</p></div>
+  </div>
+  <details><summary>Notes on the data</summary><p class="sm">Contacts are copied from public applications. They are often the architect, contractor or permit expediter rather than the owner; the role label says which. Some venues appear in several filings and are merged into one lead with a “related filings” list. Pipeline status and notes you set here are saved in this browser only.</p></details>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dname"><div class="dh"><button class="x" id="dx" aria-label="Close">×</button><div id="dhead"></div></div><div class="db" id="dbody"></div></dialog>
+<div class="toast" id="toast"></div>
+<div id="lock" hidden><form id="lockf"><div class="mast"><b>Patio Lead Radar</b><span>Atlanta demo</span></div><h2>Enter the demo password</h2><p>This Atlanta lead demo is shared privately. The data is encrypted until you unlock it.</p><label for="lockpw">Password</label><input id="lockpw" type="password" autocomplete="current-password" required><button class="btn pri" type="submit">Unlock</button><p id="lockmsg" role="status"></p></form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+(n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':n);
+const today=new Date();today.setHours(0,0,0,0);
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmtD=s=>{const d=pd(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:d.getFullYear()!==today.getFullYear()?'numeric':undefined}):'—'};
+const ago=s=>{const d=pd(s);if(!d)return'';const n=Math.round((today-d)/864e5);return n<=0?'today':n===1?'yesterday':n+' days ago'};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('plr:'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('plr:'+k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1800)};
+const copy=(t,msg)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||'Copied'),()=>toast('Copy blocked: select the text and copy manually'))};
+const SIG={'Liquor license':'k1','Business license':'k1','News: coming soon':'k5','News: just opened':'k5','Building permit':'k2','Zoning / planning filing':'k2','Business ownership change':'k2','Health / FOG plan review':'k3','Fire occupancy inspection':'k3','Sign permit':'k3','Fire marshal permit':'k4','Trade permit (MEP)':'k4'};
+const SIGN={k1:'Licensing',k2:'Construction & planning',k3:'Pre-opening (kitchen, inspection, signs)',k4:'Fit-out trades',k5:'Press'};
+const PIPE=['New','Researching','Contacted','Meeting set','Quoted','Won','Lost'];
+let D,ALL=[],F=[],page=0,sortK='score',sortDir=-1,AI=null,DL=null,aiCtl=null;let MASK=false;
+const st={q:'',tier:'',src:'',vt:'',jur:'',age:9999,out:false,ct:false,hideChain:true};
+const lead=id=>ALL.find(l=>l.id===id);
+const contactOf=l=>l.contacts.find(c=>c.email||c.phone)||l.contacts[0];
+const area=l=>l.jurisdiction.startsWith('DeKalb')?'DeKalb County':l.jurisdiction==='City of Atlanta'?'City of Atlanta':'Other metro (press)';
+
+function kpis(){
+  const L=ALL.filter(l=>!l.chain),hot=L.filter(l=>l.tier==='Hot'),out=L.filter(l=>l.outdoor),ct=L.filter(l=>l.contacts.some(c=>c.email||c.phone));
+  const new7=L.filter(l=>l.age_days!=null&&l.age_days<=7);
+  const pipe=hot.concat(L.filter(l=>l.tier==='Warm')).reduce((a,l)=>[a[0]+l.est_value[0],a[1]+l.est_value[1]],[0,0]);
+  const hotOut=hot.filter(l=>l.outdoor).length;
+  $('#finding').textContent=`${hot.length} hot leads in metro Atlanta, ${hotOut} with patio or rooftop space on record`;
+  {const g=D.meta.generated.split(' '),d=pd(g[0]);const w0=pd(D.meta.window_start),f=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric'}),win=(w0&&d)?`${f(w0)} – ${f(d)}, ${d.getFullYear()}`:g[0];$('#gen').textContent='Filings '+win+(D.meta.masked?', contacts masked':'');$('#win').textContent=win}
+  $('#kpis').innerHTML=[[L.length,'venues with a public filing'],[hot.length,'hot leads, score 72+'],[new7.length,'filed in the final 7 days'],[out.length,'mention outdoor seating'],[ct.length,'have a phone or email on file'],[money(pipe[0])+'–'+money(pipe[1]),'estimated patio pipeline, hot and warm']].map(([n,t])=>`<div class="kpi"><div class="num">${esc(n)}</div><span>${esc(t)}</span></div>`).join('');
+}
+
+function weeks(){
+  const end=pd(D.meta.window_end||D.meta.generated.slice(0,10)),start=pd(D.meta.window_start)||new Date(end.getTime()-30*864e5),N=Math.round((end-start)/864e5)+1;
+  const W=Array.from({length:N},()=>({k1:0,k2:0,k3:0,k4:0,k5:0,t:0}));
+  for(const l of ALL){const all=[l].concat(l.related||[]);for(const r of all){const d=pd(r.filed);if(!d||d<start||d>end)continue;const i=Math.round((d-start)/864e5);const k=SIG[r.source_type]||'k4';W[i][k]++;W[i].t++}}
+  const mx=Math.max(...W.map(w=>w.t),1),fd=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  $('#weeks').innerHTML=W.map((w,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return `<div class="wk" title="${fd(d)}: ${w.t} filings">${['k1','k2','k3','k4','k5'].map(k=>`<div class="${k}" style="height:${w[k]/mx*100}%"></div>`).join('')}</div>`}).join('');
+  $('#wk0').textContent=fd(start);$('#wk1').textContent=fd(end);
+  $('#wklegend').innerHTML=Object.entries(SIGN).map(([k,t])=>`<span><i class="${k}"></i>${t}</span>`).join('');
+  const tot=W.reduce((a,w)=>a+w.t,0);$('#wkp').textContent=`${tot} filings over ${N} days, by signal type`;
+  const S={};for(const l of ALL.filter(l=>!l.chain))S[l.stage]=(S[l.stage]||0)+1;
+  const sm=Math.max(...Object.values(S));
+  $('#stages').innerHTML=Object.entries(S).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${v/sm*100}%"></i></span><b>${v}</b></div>`).join('');
+}
+
+const svg=$('#mapsvg');let proj=null;
+function drawMap(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!D)return;
+  const O=D.meta.outlines||[];let x0=180,x1=-180,y0=90,y1=-90;
+  const pts=F.filter(l=>l.lat&&l.lng&&l.lat>33.3&&l.lat<34.3&&l.lng>-84.9&&l.lng<-83.7);
+  for(const l of pts){x0=Math.min(x0,l.lng);x1=Math.max(x1,l.lng);y0=Math.min(y0,l.lat);y1=Math.max(y1,l.lat)}
+  if(!pts.length){x0=-84.6;x1=-84.1;y0=33.6;y1=33.95}
+  const px=(x1-x0)*.12+.02,py=(y1-y0)*.12+.02;x0-=px;x1+=px;y0-=py;y1+=py;
+  const k=Math.cos(33.8*Math.PI/180),sx=W/((x1-x0)*k),sy=H/(y1-y0),s=Math.min(sx,sy);
+  const ox=(W-(x1-x0)*k*s)/2,oy=(H-(y1-y0)*s)/2;
+  proj=(lng,lat)=>[ox+(lng-x0)*k*s,oy+(y1-lat)*s];
+  const path=r=>'M'+r.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+  let h=`<defs><clipPath id="cl"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#cl)"><rect width="${W}" height="${H}" fill="#282828"/>`;
+  for(const[n,rings]of O){h+=`<path d="${rings.map(path).join('')}" fill="${n==='Atlanta'?'#3a3a3a':'#323232'}" stroke="${n==='Atlanta'?'#ffffffcc':'#ffffff40'}" stroke-width="${n==='Atlanta'?1.4:1}" fill-rule="evenodd"/>`}
+  const col={Hot:'#e8452c',Warm:'#f5b400',Nurture:'#8fb3cf'};
+  const sorted=pts.slice().sort((a,b)=>a.score-b.score);
+  for(const l of sorted){const[a,b]=proj(l.lng,l.lat);h+=`<circle data-id="${esc(l.id)}" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(3+l.score/16).toFixed(1)}" fill="${col[l.tier]}" fill-opacity=".9" stroke="#282828" stroke-width="1.2" style="cursor:pointer"/>`}
+  for(const[n,rings]of O){const r=rings[0];let cx=0,cy=0;for(const p of r){cx+=p[0];cy+=p[1]}cx/=r.length;cy/=r.length;const[a,b]=proj(cx,cy);if(a>30&&a<W-30&&b>14&&b<H-10)h+=`<text x="${a}" y="${n==='Atlanta'?b-40:b}" fill="#ffffffd9" font-size="13" font-weight="600" text-anchor="middle" style="paint-order:stroke;stroke:#282828;stroke-width:5px">${esc(n==='Atlanta'?'City of Atlanta':n+' Co.')}</text>`}
+  const best=sorted[sorted.length-1];
+  if(best&&W>420){const[a,b]=proj(best.lng,best.lat);const right=a<W*.6;const tx=right?Math.min(W-10,a+28):Math.max(10,a-28);h+=`<line x1="${a+(right?7:-7)}" y1="${b}" x2="${tx}" y2="${b-24}" stroke="#fff" stroke-width="1"/><text x="${tx}" y="${b-30}" fill="#fff" font-size="13" font-weight="600" text-anchor="${right?'start':'end'}" style="paint-order:stroke;stroke:#282828;stroke-width:4px">Top lead: ${esc(best.name.length>34?best.name.slice(0,34).replace(/[\s(,\-–]+\S*$/,'')+'…':best.name)}</text>`}
+  svg.innerHTML=h+'</g>';
+  const un=F.length-pts.length;$('#unmapped').textContent=un?`${un} filtered leads have no mappable address`:'';
+}
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(svg);
+svg.addEventListener('click',e=>{const id=e.target.dataset?.id;if(id)openLead(id)});
+svg.addEventListener('mousemove',e=>{const t=$('#tip'),id=e.target.dataset?.id;if(!id){t.style.display='none';return}const l=lead(id),r=$('#map').getBoundingClientRect();t.innerHTML=`<b>${esc(l.name)}</b><br>${esc(l.score)} · ${esc(l.stage)}<br>${esc(fmtD(l.filed))}`;t.style.display='block';t.style.left=Math.min(r.width-250,e.clientX-r.left+12)+'px';t.style.top=(e.clientY-r.top+12)+'px'});
+svg.addEventListener('mouseleave',()=>$('#tip').style.display='none');
+
+function filters(){
+  const opt=(el,label,vals)=>{el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('')};
+  const uniq=f=>[...new Set(ALL.map(f))].filter(Boolean).sort();
+  opt($('#fsrc'),'All signals',uniq(l=>l.source_type));opt($('#fvt'),'All venue types',uniq(l=>l.venue_type));opt($('#fjur'),'All areas',uniq(area));
+  $('#tiers').innerHTML=['','Hot','Warm','Nurture'].map(t=>`<button class="opt" data-t="${t}" aria-pressed="${st.tier===t}">${t||'All tiers'}</button>`).join('');
+}
+function apply(){
+  const q=st.q.toLowerCase();
+  F=ALL.filter(l=>(!st.tier||l.tier===st.tier)&&(!st.src||l.source_type===st.src)&&(!st.vt||l.venue_type===st.vt)&&(!st.jur||area(l)===st.jur)
+    &&(st.age>=9999||(l.age_days!=null&&l.age_days<=st.age))&&(!st.out||l.outdoor)&&(!st.ct||l.contacts.some(c=>c.email||c.phone))&&(!st.hideChain||!l.chain)
+    &&(!q||[l.name,l.legal_name,l.address,l.record_no,l.description,l.property_owner,...l.contacts.map(c=>c.name+' '+c.email+' '+c.company)].join(' ').toLowerCase().includes(q)));
+  const val={score:l=>l.score,name:l=>l.name.toLowerCase(),stage:l=>l.stage,filed:l=>l.filed||'',contact:l=>contactOf(l)?.name||'',est:l=>l.est_value[1]};
+  F.sort((a,b)=>{const x=val[sortK](a),y=val[sortK](b);return(x>y?1:x<y?-1:b.score-a.score)*sortDir});
+  page=0;table();drawMap();
+  $('#count').textContent=`${F.length} of ${ALL.length} leads`;
+  document.querySelectorAll('#tiers .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.tier));
+  document.querySelectorAll('thead th[data-k]').forEach(h=>h.dataset.k===sortK?h.setAttribute('aria-sort',sortDir<0?'descending':'ascending'):h.removeAttribute('aria-sort'));
+  store.set('filters',st);
+}
+function table(){
+  const P=40,rows=F.slice(page*P,page*P+P),status=store.get('status',{});
+  $('#rows').innerHTML=rows.length?rows.map(l=>{const c=contactOf(l);return `<tr data-id="${esc(l.id)}" tabindex="0">
+    <td><span class="sc"><i class="${l.tier}"></i>${l.score}</span></td>
+    <td><div class="nm">${esc(l.name)}</div><div class="sm">${esc(l.venue_type)} · ${esc(l.address||l.jurisdiction)}</div>${l.outdoor?`<span class="tag out">${esc((l.outdoor_evidence||'outdoor').replace(/^Record mentions /,'').replace(/^yes: /,'').slice(0,42))}</span>`:''}${status[l.id]&&status[l.id]!=='New'?`<span class="tag">${esc(status[l.id])}</span>`:''}${l.related?`<span class="tag">${l.related.length+1} filings</span>`:''}</td>
+    <td><div>${esc(l.stage)}</div><div class="sm">${esc(l.source_type)}</div>${l.record_no?`<div class="rec sm">${esc(l.record_no)}</div>`:''}</td>
+    <td class="nowrap"><div>${esc(fmtD(l.filed))}</div><div class="sm">${esc(ago(l.filed))}</div></td>
+    <td class="hide-m">${c?`<div>${esc(c.name||c.company||'—')}</div><div class="sm">${esc(c.role)}</div><div class="sm">${esc(c.phone||'')}${c.phone&&c.email?' · ':''}${esc(c.email||'')}</div>`:'<span class="sm">Research needed</span>'}</td>
+    <td class="r nowrap hide-m num-c">${money(l.est_value[0])}–${money(l.est_value[1])}<div class="sm">about ${l.est_seats} seats</div></td></tr>`}).join(''):`<tr><td colspan="6" class="empty">No leads match these filters. <button class="btn" onclick="document.getElementById('reset').click()">Reset filters</button></td></tr>`;
+  const n=Math.ceil(F.length/P);
+  $('#pager').innerHTML=n>1?`<button class="btn" data-p="${page-1}" ${page?'':'disabled'}>Previous</button><span class="sm">Page ${page+1} of ${n}</span><button class="btn" data-p="${page+1}" ${page<n-1?'':'disabled'}>Next</button>`:'';
+}
+
+function openLead(id){
+  const l=lead(id);if(!l)return;const status=store.get('status',{}),notes=store.get('notes',{}),drafts=store.get('drafts',{});
+  const dr=drafts[id]||l.outreach,cur=status[id]||'New';
+  const gq=encodeURIComponent((l.legal_name||l.name)+' '+(l.city||'Atlanta')+' GA');
+  $('#dhead').innerHTML=`<div class="meta2"><span class="sc"><i class="${l.tier}"></i>${l.score}</span><span>${esc(l.tier)} lead, ${esc(l.stage.toLowerCase())}</span></div><h2 id="dname">${esc(l.name)}</h2><div style="color:var(--onc2);font-size:14px">${esc(l.address||l.jurisdiction)}</div>`;
+  const kv=[['Filed',fmtD(l.filed)+(l.filed?' ('+ago(l.filed)+')':'')],['Source',l.source],['Signal',l.source_type+' · '+l.record_type],['Record #',l.record_no||'—'],['Record status',l.status||'—'],['Area',l.jurisdiction],['Venue type',l.venue_type],['Outdoor seating',l.outdoor?l.outdoor_evidence:'Not mentioned in the filing'],['Space',l.sqft?Math.round(l.sqft).toLocaleString()+' sq ft':'—'],['Declared project value',l.valuation?'$'+Math.round(l.valuation).toLocaleString():'—'],['Property owner',l.property_owner||'—'],['Zoning',l.zoning||'—'],['Legal entity',l.legal_name||'—'],['Est. patio order',`${money(l.est_value[0])}–${money(l.est_value[1])} (~${l.est_seats} outdoor seats)`]];
+  for(const[k,v]of Object.entries(l.extra||{}))if(v&&!/^(no|n\/a|na|none)$/i.test(v)&&!['Billing Address','Location','Is this a Residential Business','Is this an online business','Does this business require a change of address','More Than 4 Stories or Floors','Airport'].includes(k))kv.push([k,v]);
+  $('#dbody').innerHTML=`
+  <h3>Next step</h3><p style="margin:0">${esc(l.next_action)}</p>
+  <div class="stages" id="pipe" role="group" aria-label="Pipeline status">${PIPE.map(p=>`<button class="opt" data-s="${p}" aria-pressed="${p===cur}">${p}</button>`).join('')}</div>
+  <h3>Contacts on the record</h3>${MASK?'<p class="sm">Demo view: emails and phone numbers are masked. Full details are in the private data.</p>':''}${l.contacts.length?l.contacts.map(c=>`<div class="ct"><b>${esc(c.name||c.company||'Unnamed')}</b>${c.company&&c.name?' · '+esc(c.company):''}<div class="sm">${esc(c.role)}</div><div class="row">${MASK?`<span>${esc(c.phone||'')}</span><span>${esc(c.email||'')}</span>`:`${c.phone?`<a href="tel:${esc(c.phone.replace(/\D/g,''))}">${esc(c.phone)}</a><button class="btn" data-copy="${esc(c.phone)}">Copy</button>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a><button class="btn" data-copy="${esc(c.email)}">Copy</button>`:''}`}</div></div>`).join(''):'<p class="sm">No contact printed on this record.</p>'}
+  <div class="links"><a href="https://www.google.com/search?q=${gq}">Search the web</a><a href="https://www.google.com/maps/search/${encodeURIComponent(l.address||l.name)}">Open in Maps</a><a href="https://ecorp.sos.ga.gov/BusinessSearch">GA Secretary of State business search</a><a href="https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(l.name)}">LinkedIn</a></div>
+  <h3>Outreach draft</h3><input class="subj" id="dsubj" value="${esc(dr.subject)}" aria-label="Subject"><textarea id="dtxt" aria-label="Email body">${esc(dr.body)}</textarea>
+  <div class="ai" ${AI?'':'hidden'} style="display:${AI?'flex':'none'};gap:8px;flex-wrap:wrap;margin:0 0 8px"><input class="subj" id="aiask" style="flex:1 1 220px;margin:0" placeholder="Optional: shorter, mention the rooftop, Spanish…" aria-label="Instructions for Claude"><button class="btn pri" id="aiw">Write with Claude</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn pri" id="cpy">Copy email</button><button class="btn" id="rst">Reset draft</button>${dr.to||l.outreach.to?`<span class="sm" style="align-self:center">To ${esc(l.outreach.to)}</span>`:''}</div>
+  <h3>Why it scored ${l.score}</h3><ul class="why">${l.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <h3>The filing</h3><p style="margin:0 0 10px">${esc(l.description||'—')}</p><p style="margin:0"><a href="${esc(l.record_url)}">Open the public record</a></p>
+  <div class="kv" style="margin-top:12px">${kv.map(([k,v])=>`<div><span>${esc(k)}</span>${esc(v)}</div>`).join('')}</div>
+  ${l.related?`<h3>Related filings for this venue</h3><ul class="why">${l.related.map(r=>`<li>${esc(fmtD(r.filed))}, ${esc(r.source_type)}: ${r.url?`<a class="rec" href="${esc(r.url)}">${esc(r.record_no||'record')}</a>`:`<span class="rec">${esc(r.record_no)}</span>`}${r.status?' ('+esc(r.status)+')':''}</li>`).join('')}</ul>`:''}
+  <h3>Notes</h3><textarea id="dnotes" style="min-height:90px" placeholder="Call notes, owner name, opening date…">${esc(notes[id]||'')}</textarea>`;
+  const dlg=$('#dlg');dlg.dataset.id=id;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+$('#dlg').addEventListener('click',e=>{
+  const dlg=$('#dlg'),id=dlg.dataset.id,l=lead(id);
+  if(e.target===dlg||e.target.id==='dx')return dlg.close();
+  const c=e.target.dataset?.copy;if(c)return copy(c);
+  const s=e.target.dataset?.s;if(s){const m=store.get('status',{});m[id]=s;store.set('status',m);document.querySelectorAll('#pipe .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));table();toast('Marked '+s);return}
+  if(e.target.id==='cpy')copy('Subject: '+$('#dsubj').value+'\n\n'+$('#dtxt').value,'Email copied');
+  if(e.target.id==='aiw')aiWrite(l);
+  if(e.target.id==='rst'){const m=store.get('drafts',{});delete m[id];store.set('drafts',m);openLead(id)}
+});
+$('#dlg').addEventListener('input',e=>{const id=$('#dlg').dataset.id;if(e.target.id==='dnotes'){const m=store.get('notes',{});m[id]=e.target.value;store.set('notes',m)}if(e.target.id==='dtxt'||e.target.id==='dsubj'){const m=store.get('drafts',{});m[id]={subject:$('#dsubj').value,body:$('#dtxt').value,to:lead(id).outreach.to};store.set('drafts',m)}});
+
+$('#rows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)openLead(tr.dataset.id)});
+$('#rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-id]');if(tr)openLead(tr.dataset.id)}});
+$('#pager').addEventListener('click',e=>{const p=e.target.dataset?.p;if(p!=null){page=+p;table();$('#tbl').scrollIntoView({block:'start'})}});
+$('#tiers').addEventListener('click',e=>{const t=e.target.dataset?.t;if(t!=null){st.tier=t;apply()}});
+document.querySelector('thead').addEventListener('click',e=>{const k=e.target.dataset?.k;if(!k)return;sortDir=sortK===k?-sortDir:(k==='name'||k==='stage'?1:-1);sortK=k;apply()});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value.trim();apply()},150)});
+for(const[id,k]of[['#fsrc','src'],['#fvt','vt'],['#fjur','jur'],['#fage','age']])$(id).addEventListener('change',e=>{st[k]=k==='age'?+e.target.value:e.target.value;apply()});
+for(const[id,k]of[['#fout','out'],['#fct','ct'],['#fchain','hideChain']])$(id).addEventListener('click',e=>{st[k]=!st[k];e.target.setAttribute('aria-pressed',st[k]);apply()});
+$('#reset').addEventListener('click',()=>{Object.assign(st,{q:'',tier:'',src:'',vt:'',jur:'',age:9999,out:false,ct:false,hideChain:true});sync();apply()});
+const csv=()=>{const h=['score','tier','name','venue_type','stage','signal','record_no','filed','address','outdoor','contact','role','phone','email','est_low','est_high','record_url'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [h.join(',')].concat(F.map(l=>{const c=contactOf(l)||{};return[l.score,l.tier,l.name,l.venue_type,l.stage,l.source_type,l.record_no,l.filed,l.address,l.outdoor?l.outdoor_evidence:'',c.name,c.role,c.phone,c.email,l.est_value[0],l.est_value[1],l.record_url].map(q).join(',')})).join('\n')};
+$('#copycsv').addEventListener('click',()=>copy(csv(),`${F.length} leads copied as CSV`));
+$('#dlcsv').addEventListener('click',()=>{if(!DL)return;DL.save({filename:`atlanta-patio-leads-${new Date().toLocaleDateString('en-CA')}.csv`,data:csv()}).then(()=>toast('CSV saved'),()=>toast('Download declined'))});
+async function aiWrite(l){
+  if(!AI)return;const b=$('#aiw'),t=$('#dtxt'),sj=$('#dsubj');if(aiCtl)aiCtl.abort();aiCtl=new AbortController();b.textContent='Writing…';b.disabled=true;
+  const c=contactOf(l)||{};
+  const facts={venue:l.name,legal_entity:l.legal_name,venue_type:l.venue_type,address:l.address,area:l.jurisdiction,stage:l.stage,signal:l.source_type,record:l.record_no,filed:l.filed,filing_text:(l.description||'').slice(0,600),outdoor:l.outdoor?l.outdoor_evidence:'none mentioned',sqft:l.sqft||null,estimated_outdoor_seats:l.est_seats,related_filings:(l.related||[]).map(r=>r.source_type+' '+r.filed),contact_name:c.name||'',contact_role:c.role||'',extra:l.extra};
+  const prompt=`You write B2B sales emails for Restaurant Patio Furniture, a commercial outdoor furniture supplier at 7030 Buford Hwy NE, Atlanta (844-649-1748). They sell commercial-grade outdoor restaurant chairs, tables, bar stools and umbrellas.
+Write one short cold email (90-150 words) to the contact below, prompted by a public record. Rules: mention the specific filing naturally (do not sound like surveillance; say "I saw" or "congrats on"), tie it to their stage of opening, be concrete about outdoor seating only if the facts support it, otherwise ask whether outdoor seating is planned. If the contact is an architect, contractor or permit agent, ask them to loop in the owner or include us in the FF&E package. One clear ask (15-minute call or showroom visit). No invented facts, prices or claims. Sign off as "[Rep name], Restaurant Patio Furniture".
+${$('#aiask').value?'Extra instruction from the rep: '+$('#aiask').value+'\n':''}Return JSON only: {"subject": "...", "body": "..."}.
+Facts: ${JSON.stringify(facts)}`;
+  try{const r=await AI.json(prompt,{signal:aiCtl.signal,modelTier:'default'});if(r&&r.body){sj.value=String(r.subject||sj.value);t.value=String(r.body);t.dispatchEvent(new Event('input',{bubbles:true}));toast('Draft written by Claude')}}
+  catch(e){toast(e&&e.code==='rate_limited'?'Claude is busy, try again in a minute':'Claude could not write this one');if(e&&e.code==='not_granted'){AI=null;document.querySelectorAll('.ai').forEach(x=>x.style.display='none')}}
+  finally{const bb=$('#aiw');if(bb){bb.textContent='Write with Claude';bb.disabled=false}}
+}
+window.claude?.use?.('sample').then(x=>{AI=x}).catch(()=>{});
+window.claude?.use?.('downloads').then(x=>{DL=x;if(x)$('#dlcsv').hidden=false}).catch(()=>{});
+function sync(){$('#q').value=st.q;$('#fsrc').value=st.src;$('#fvt').value=st.vt;$('#fjur').value=st.jur;$('#fage').value=String(st.age);$('#fout').setAttribute('aria-pressed',st.out);$('#fct').setAttribute('aria-pressed',st.ct);$('#fchain').setAttribute('aria-pressed',st.hideChain)}
+
+function sources(){
+  const n=s=>ALL.filter(l=>l.source.startsWith(s)).length;
+  const S=[['live','City of Atlanta, Accela Citizen Access',`Alcohol licenses, fire liquor-license inspections, business licenses, fire occupancy inspections, commercial build-out, sign and trade permits.`,'https://aca-prod.accela.com/ATLANTA_GA/Default.aspx',n('City of Atlanta')],
+  ['live','DeKalb County building permit applications',`ArcGIS records covering unincorporated DeKalb plus Decatur, Tucker, Chamblee, Dunwoody, Brookhaven and Stonecrest reviews. Includes applicant phone and email.`,'https://dcgis.dekalbcountyga.gov/mapping/rest/services/Building_Permit_Applications/FeatureServer/0',n('DeKalb')],
+  ['live','Local food press: AJC, What Now Atlanta',`Coming-soon and just-opened venues across the metro, with operators named in the articles.`,'https://www.ajc.com/food-and-dining/',n('Local news')],
+  ['live','DeKalb address points + US Census geocoder','Adds street address, property owner, zoning and map position to each filing.','https://geocoding.geo.census.gov/']];
+  $('#srcs').innerHTML=S.map(([c,t,d,u,k])=>`<tr><td><span class="st ${c}">Included</span></td><td><a href="${esc(u)}"><b>${esc(t)}</b></a></td><td class="sm">${esc(d)}</td><td class="r num-c">${k==null?'':k}</td></tr>`).join('');
+}
+
+const boot=d=>{D=d;ALL=d.leads;MASK=!!d.meta.masked;$('#lock').hidden=true;Object.assign(st,store.get('filters',{}));if(![9999,14,7].includes(+st.age))st.age=9999;filters();sync();kpis();weeks();sources();apply()};
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function unlock(enc,pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.salt),iterations:enc.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.iv)},key,b64(enc.data));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+fetch('leads.json',{cache:'no-cache'}).then(async r=>{
+  if(!r.ok)throw Object.assign(new Error('locked'),{locked:true});
+  const rd=r.body?.getReader();if(!rd)return r.json();let got=0,parts=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#loading').textContent=`Loading leads… ${(got/1048576).toFixed(1)} MB`}
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}).then(boot).catch(async e=>{
+  if(!e.locked){$('#loading').textContent='Could not load leads.json: '+e.message+'. Serve this folder over http (python3 -m http.server).';return}
+  let enc;try{enc=await fetch('leads.enc.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}catch(x){$('#loading').textContent='Could not load lead data.';return}
+  const lk=$('#lock'),f=$('#lockf'),pw=$('#lockpw'),msg=$('#lockmsg');lk.hidden=false;pw.focus();
+  const saved=(()=>{try{return sessionStorage.getItem('plr:pw')}catch(x){return null}})();
+  const tryPw=async v=>{msg.textContent='Unlocking…';try{const d=await unlock(enc,v);try{sessionStorage.setItem('plr:pw',v)}catch(x){}boot(d)}catch(x){msg.textContent='That password is not right.';pw.select()}};
+  if(saved)tryPw(saved);
+  f.addEventListener('submit',ev=>{ev.preventDefault();if(pw.value)tryPw(pw.value)});
+});
+}
+</script>
+</body>
+</html>
